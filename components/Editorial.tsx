@@ -1,3 +1,4 @@
+import { EnvelopeModel } from './EnvelopeModel'
 import { editorial as e, wedding as w, photoSources, type EditorialPhoto } from '@/lib/content'
 import { Monogram, Ornament, PinLink } from './Marks'
 import { Threadwork } from './Threadwork'
@@ -29,9 +30,7 @@ export function OptionalPhotography({attirePhotos=e.attirePhotos,venuePhoto=e.ve
 export function Envelope() {
   return <div className="envelope-scene">
     <button type="button" className="open-envelope" aria-controls="reply-paper" aria-label="Open RSVP invitation">
-      <span className="envelope-model" aria-hidden="true"><span className="envelope-back"/><span className="envelope-note"><Monogram/></span>
-        <span className="envelope-front"/><span className="envelope-fold"/><span className="envelope-flap"/>
-        <span className="wax-seal"><Monogram/></span></span>
+      <EnvelopeModel/>
       <span className="open-label">Open invitation <span aria-hidden="true">↗</span></span>
     </button>
   </div>

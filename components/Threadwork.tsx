@@ -1,4 +1,5 @@
-import { Monogram } from './Marks'
+import { PaperSoundControl } from './PaperAudio'
+import { EnvelopeModel } from './EnvelopeModel'
 
 // Stepped contours cross pairs of straight warp lines. Both ends mirror across the centre.
 export function Threadwork({className=''}:{className?:string}) {
@@ -14,8 +15,12 @@ export function Threadwork({className=''}:{className?:string}) {
 
 export function Prelude() {
   return <div id="prelude" data-lenis-prevent="" aria-label="Welcome" role="region">
-    <span className="prelude-leaf upper" aria-hidden="true"/><span className="prelude-leaf lower" aria-hidden="true"/>
-    <div className="prelude-mark"><Threadwork/><Monogram/><Threadwork/></div>
-    <button type="button" id="enter-invitation">Open invitation <span aria-hidden="true">→</span><small className="scroll-hint">Scroll to open</small><small className="swipe-hint">Swipe up to open</small></button>
+    <button type="button" id="enter-invitation" aria-label="Open invitation">
+      <EnvelopeModel letter/>
+      <span className="welcome-label">Open invitation <span aria-hidden="true">→</span>
+        <small className="scroll-hint">Scroll to open</small><small className="swipe-hint">Swipe up to open</small>
+      </span>
+    </button>
+    <PaperSoundControl/>
   </div>
 }

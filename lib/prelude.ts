@@ -27,45 +27,69 @@ export const startPrelude = `(() => {
   root.classList.add('with-prelude');
   const listeners = new AbortController();
   const options = { passive: true, signal: listeners.signal };
-  let wheelDistance = 0;
-  let lastWheel = 0;
-  let touch = null;
+  let target = 0, position = 0, lastFrame = 0, frame = 0, settling = 0;
+  let motions, touch, touchStartProgress, committed = false;
+  const clamp = n => Math.min(1, Math.max(0, n));
 
   function finish() {
+    listeners.abort();
+    clearTimeout(settling);
     root.classList.remove('with-prelude', 'opening-invitation');
+    try { sessionStorage.setItem('lm-prelude', '1'); } catch {}
     document.querySelector('#home h1')?.focus({ preventScroll: true });
   }
-  function enter() {
-    listeners.abort();
-    try { sessionStorage.setItem('lm-prelude', '1'); } catch {}
-    root.classList.add('opening-invitation');
-    const panel = document.querySelector('.prelude-leaf.lower');
-    const motions = panel?.getAnimations?.() || [];
-    Promise.allSettled(motions.map(animation => animation.finished)).then(finish);
+  function paint(time) {
+    const dt = Math.min(40, Math.max(1, time-lastFrame));
+    lastFrame = time;
+    const delta = target-position;
+    // Limit sudden trackpad jumps while following the finger closely on small pulls.
+    const step = Math.sign(delta)*Math.min(Math.abs(delta)*(1-Math.exp(-dt/68)), dt/(committed?1450:850));
+    position = Math.abs(delta)<.0006 ? target : position+step;
+    for (const motion of motions) motion.currentTime = position*1920;
+    const rubbing = position>.08 && position<.82 ? Math.min(1,Math.abs(step)*1300/dt) : 0;
+    if (rubbing) document.dispatchEvent(new CustomEvent('paper-movement',{detail:rubbing}));
+    if (position===1 && committed) return finish();
+    if (position===0 && target===0) {
+      root.classList.remove('opening-invitation'); motions=undefined; frame=0; return;
+    }
+    frame = position===target ? 0 : requestAnimationFrame(paint);
   }
+  function pull(value) {
+    target=clamp(value);
+    if (!motions) {
+      if (!target) return;
+      root.classList.add('opening-invitation');
+      motions=document.getElementById('prelude')?.getAnimations?.({subtree:true}) || [];
+      if (!motions.length) return finish();
+      for (const motion of motions) motion.pause();
+    }
+    if (!frame) { lastFrame=performance.now(); frame=requestAnimationFrame(paint); }
+  }
+  function commit() { committed=true; clearTimeout(settling); pull(1); }
+  function settle() { if (target>=.36) commit(); else pull(0); }
   document.addEventListener('click', event => {
-    if (event.target.closest?.('#enter-invitation')) enter();
+    if (event.target.closest?.('#enter-invitation')) commit();
   }, options);
   document.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.deltaY <= 0 || Math.abs(event.deltaX) > event.deltaY) {
-      wheelDistance = 0;
-      return;
-    }
-    if (event.timeStamp - lastWheel > 220) wheelDistance = 0;
-    lastWheel = event.timeStamp;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
-    wheelDistance += event.deltaY * unit;
-    if (wheelDistance >= 55) enter();
+    if (committed || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+    const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
+    pull(target+event.deltaY*unit/320);
+    clearTimeout(settling);
+    if (target>=.96) commit(); else settling=setTimeout(settle,190);
   }, options);
   document.addEventListener('touchstart', event => {
-    touch = event.touches.length === 1 ? event.touches[0] : null;
+    if(committed || event.target.closest?.('[data-paper-sound]'))return;
+    clearTimeout(settling);
+    touch=event.touches.length===1?event.touches[0]:null;
+    touchStartProgress=target;
   }, options);
   document.addEventListener('touchmove', event => {
-    if (!touch || event.touches.length !== 1) { touch = null; return; }
-    const point = event.touches[0];
-    const rise = touch.clientY - point.clientY;
-    if (rise >= 48 && rise > Math.abs(touch.clientX - point.clientX) * 1.25) enter();
+    if(committed || !touch || event.touches.length!==1){touch=null;return;}
+    const point=event.touches[0], rise=touch.clientY-point.clientY;
+    if(Math.abs(rise)>Math.abs(touch.clientX-point.clientX)*1.2)
+      pull(touchStartProgress+rise/Math.min(225,innerHeight*.29));
   }, options);
-  document.addEventListener('touchend', () => { touch = null; }, options);
-  document.addEventListener('touchcancel', () => { touch = null; }, options);
+  document.addEventListener('touchend',()=>{if(touch && !committed)settle(); touch=null;}, options);
+  document.addEventListener('touchcancel',()=>{touch=null;if(!committed)pull(0);}, options);
+  preference.addEventListener('change',()=>{if(preference.matches){cancelAnimationFrame(frame);finish();}}, {signal:listeners.signal});
 })();`
