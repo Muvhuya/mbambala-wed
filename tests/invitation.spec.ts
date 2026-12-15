@@ -139,3 +139,13 @@ test('Guest replies, edit, shared number, lost response, retry and authorisation
   expect((await other.request.post(url,{headers:{origin:'https://example.org'},data:{action:'begin'}})).status()).toBe(403)
   await other.close()
 })
+
+test('Refreshing after manual scrolling opens the welcome cover and preserves query parameters',async({page})=>{
+  await page.goto('/?from=invitation')
+  await page.locator('#faqs').evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+  expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(0)
+  await page.reload()
+  await expect(page).toHaveURL(/\/\?from=invitation$/)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+  await expect(page.locator('#home h1')).toBeInViewport()
+})
