@@ -25,12 +25,47 @@ export const startPrelude = `(() => {
     if (!reload && sessionStorage.getItem('lm-prelude')) return;
   } catch {}
   root.classList.add('with-prelude');
-  function enter(event) {
-    if (!event.target.closest?.('#enter-invitation')) return;
-    try { sessionStorage.setItem('lm-prelude', '1'); } catch {}
-    root.classList.remove('with-prelude');
-    document.removeEventListener('click', enter);
+  const listeners = new AbortController();
+  const options = { passive: true, signal: listeners.signal };
+  let wheelDistance = 0;
+  let lastWheel = 0;
+  let touch = null;
+
+  function finish() {
+    root.classList.remove('with-prelude', 'opening-invitation');
     document.querySelector('#home h1')?.focus({ preventScroll: true });
   }
-  document.addEventListener('click', enter);
+  function enter() {
+    listeners.abort();
+    try { sessionStorage.setItem('lm-prelude', '1'); } catch {}
+    root.classList.add('opening-invitation');
+    const panel = document.querySelector('.prelude-leaf.lower');
+    const motions = panel?.getAnimations?.() || [];
+    Promise.allSettled(motions.map(animation => animation.finished)).then(finish);
+  }
+  document.addEventListener('click', event => {
+    if (event.target.closest?.('#enter-invitation')) enter();
+  }, options);
+  document.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.deltaY <= 0 || Math.abs(event.deltaX) > event.deltaY) {
+      wheelDistance = 0;
+      return;
+    }
+    if (event.timeStamp - lastWheel > 220) wheelDistance = 0;
+    lastWheel = event.timeStamp;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+    wheelDistance += event.deltaY * unit;
+    if (wheelDistance >= 55) enter();
+  }, options);
+  document.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+  }, options);
+  document.addEventListener('touchmove', event => {
+    if (!touch || event.touches.length !== 1) { touch = null; return; }
+    const point = event.touches[0];
+    const rise = touch.clientY - point.clientY;
+    if (rise >= 48 && rise > Math.abs(touch.clientX - point.clientX) * 1.25) enter();
+  }, options);
+  document.addEventListener('touchend', () => { touch = null; }, options);
+  document.addEventListener('touchcancel', () => { touch = null; }, options);
 })();`

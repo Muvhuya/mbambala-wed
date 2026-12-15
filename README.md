@@ -58,7 +58,7 @@ An ephemeral or multi-instance filesystem cannot serve as durable shared SQLite 
 
 ## Motion and editorial content
 
-The welcome screen stays open until the guest selects **Open invitation**. Refreshing returns to the welcome screen. Reduced-motion visits, fresh section links and browser history navigation go straight to the invitation. The header RSVP link and the envelope’s **RSVP on Luma** button open the event configured in `wedding.rsvpURL`. Guests who use **Reply directly to the couple** use the local RSVP form. The SQLite guest list and email queue cover direct replies only.
+The welcome screen waits for a downward scroll, an upward swipe, or activation of **Open invitation**, then opens onto the cover. Refreshing returns to the welcome screen. Reduced-motion visits, fresh section links and browser history navigation go straight to the invitation. The header RSVP link and the envelope’s **RSVP on Luma** button open the event configured in `wedding.rsvpURL`. Guests who use **Reply directly to the couple** use the local RSVP form. The SQLite guest list and email queue cover direct replies only.
 
 Edit `editorial` in `lib/content.ts` to change the story spreads, heritage text and closing. Story copy currently draws on the invitation letter. Add approved photographs to `public/images/`, then fill `attirePhotos` with objects containing `src`, `alt` and an optional `caption`. Set `venuePhoto` to an object with the same fields when the couple approves a venue image. Empty collections and the unset venue photograph stay off the page. The countdown uses the same arrival instant as the calendar invitation.
 

@@ -14,7 +14,8 @@ export function Threadwork({className=''}:{className?:string}) {
 
 export function Prelude() {
   return <div id="prelude" data-lenis-prevent="" aria-label="Welcome" role="region">
+    <span className="prelude-leaf upper" aria-hidden="true"/><span className="prelude-leaf lower" aria-hidden="true"/>
     <div className="prelude-mark"><Threadwork/><Monogram/><Threadwork/></div>
-    <button type="button" id="enter-invitation">Open invitation <span aria-hidden="true">→</span></button>
+    <button type="button" id="enter-invitation">Open invitation <span aria-hidden="true">→</span><small className="scroll-hint">Scroll to open</small><small className="swipe-hint">Swipe up to open</small></button>
   </div>
 }

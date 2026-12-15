@@ -1,6 +1,16 @@
 html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
 #prelude,.curtains,.envelope-scene{display:none}
-.with-prelude #prelude{position:fixed;inset:0;z-index:100;display:grid;place-items:center;color:var(--gold);background:radial-gradient(ellipse at 50% 47%,#591025,#340512 68%)}
+.with-prelude #prelude{position:fixed;inset:0;z-index:100;display:grid;place-items:center;color:var(--gold);touch-action:pan-x pinch-zoom;overflow:hidden;isolation:isolate}
+.prelude-leaf{position:absolute;inset-inline:0;height:calc(50% + 1px);z-index:-1;background-color:#480e20;background-size:100% 200%;background-image:radial-gradient(ellipse at 50% 47%,#591025,#340512 72%)}
+.prelude-leaf.upper{top:0;background-position:top}.prelude-leaf.lower{bottom:0;background-position:bottom}
+#enter-invitation small{display:block;margin-top:5px;color:var(--gold);font-size:12px;letter-spacing:.05em}
+#enter-invitation .swipe-hint{display:none}
+@media(pointer:coarse){#enter-invitation .scroll-hint{display:none}#enter-invitation .swipe-hint{display:block}}
+.opening-invitation .prelude-leaf{animation:unfold-invitation 1.05s cubic-bezier(.72,0,.22,1) both;box-shadow:0 0 0 1px #e7bd8377}
+.opening-invitation .prelude-leaf.upper{--travel:-101%}.opening-invitation .prelude-leaf.lower{--travel:101%}
+.opening-invitation :is(.prelude-mark,#enter-invitation){animation:release-monogram .35s ease-out both}
+@keyframes unfold-invitation{0%,10%{transform:translateY(0)}100%{transform:translateY(var(--travel))}}
+@keyframes release-monogram{to{opacity:0;transform:translateY(-9px)}}
 .prelude-mark{display:grid;justify-items:center;gap:17px;width:min(77vw,630px)}
 .prelude-mark .monogram{font-size:clamp(84px,13vw,155px);line-height:1.05;animation:monogram-ink 1.1s both}
 .prelude-mark .threadwork{width:100%;height:auto;overflow:visible}
@@ -11,7 +21,7 @@ html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
 #enter-invitation span{margin-left:7px;color:var(--gold)}
 @keyframes thread-ink{to{stroke-dashoffset:0}}
 @keyframes monogram-ink{from{opacity:0;transform:translateY(6px)}}
-@media(prefers-reduced-motion:no-preference){html.with-prelude{overflow:hidden}.with-prelude :is(main,footer,.skip){visibility:hidden}}
+@media(prefers-reduced-motion:no-preference){html.with-prelude{overflow:hidden}.with-prelude:not(.opening-invitation) :is(main,footer,.skip){visibility:hidden}}
 .cover{overflow:clip}.cover-photos{transform-origin:69% 37%}
 .cover-shade{position:absolute;inset:0;background:#340512;opacity:0;z-index:-1;pointer-events:none}
 .letter{position:relative;overflow:clip;background:var(--cream) url('/paper.png')}
