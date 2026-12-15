@@ -2,6 +2,10 @@ html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
 #prelude,.curtains,.envelope-scene{display:none}
 .with-prelude #prelude{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 47%,#591025,#340512 72%);touch-action:pan-x pinch-zoom;overflow:hidden}
 #enter-invitation{width:min(82vw,62svh,510px);padding:0;position:relative;color:var(--cream);text-align:center}
+.welcome-monogram{display:grid;justify-items:center;gap:clamp(2px,.45svh,6px);position:absolute;inset-inline:0;bottom:calc(100% + clamp(12px,3svh,36px));color:var(--gold);pointer-events:none}
+.welcome-monogram .monogram{font-size:clamp(38px,12.5svh,132px)}
+.welcome-monogram .threadwork{width:min(100%,30svh,340px);height:auto;stroke-width:2}
+.welcome-monogram .threadwork:last-child{transform:rotate(180deg)}
 #enter-invitation .welcome-label{position:absolute;top:100%;inset-inline:0;margin-top:24px;letter-spacing:.09em;font-size:14px}
 .welcome-label small{display:block;margin-top:5px;color:var(--gold);letter-spacing:.05em;font-size:12px}
 .welcome-label .swipe-hint{display:none}
@@ -9,7 +13,7 @@ html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
 .opening-invitation #prelude .wax-seal{animation:lift-seal .55s ease-out both}
 .opening-invitation #prelude .envelope-flap{animation:lift-paper-flap .85s .24s cubic-bezier(.65,0,.35,1) both}
 .opening-invitation #prelude .envelope-note{animation:draw-invitation .85s .57s ease-out both}
-.opening-invitation #prelude .welcome-label{animation:reveal-cover .3s ease-out both}
+.opening-invitation #prelude :is(.welcome-label,.welcome-monogram){animation:reveal-cover .3s ease-out both}
 .opening-invitation #prelude{animation:reveal-cover .55s 1.37s ease-in-out both}
 @keyframes lift-seal{to{opacity:0;transform:translateY(-24px) rotate(-9deg)}}
 @keyframes draw-invitation{0%{transform:translateY(0) rotate(0)}65%{transform:translateY(-55%) rotate(-1.5deg)}100%{transform:translateY(-62%) rotate(-.6deg)}}
@@ -17,7 +21,7 @@ html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
 .note-salutation{font:italic clamp(18px,3.1vw,32px)/1.15 var(--serif)}
 #prelude .envelope-note{z-index:1}#prelude .envelope-front{z-index:2}#prelude .envelope-fold{z-index:3}#prelude .envelope-flap{z-index:4}#prelude .wax-seal{z-index:5}
 @keyframes lift-paper-flap{0%{z-index:4;transform:rotateX(0);filter:brightness(1)}50%{z-index:4;filter:brightness(.86)}51%{z-index:0}100%{z-index:0;transform:rotateX(173deg);filter:brightness(.93)}}
-.opening-invitation #prelude,.opening-invitation #prelude :is(.wax-seal,.envelope-flap,.envelope-note,.welcome-label){animation-play-state:paused}
+.opening-invitation #prelude,.opening-invitation #prelude :is(.wax-seal,.envelope-flap,.envelope-note,.welcome-label,.welcome-monogram){animation-play-state:paused}
 .paper-sound{min-height:44px;padding:5px 12px;font:12px var(--sans);text-decoration:underline;text-underline-offset:4px;color:inherit}
 #prelude .paper-sound{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;color:var(--gold)}
 .letter .paper-sound{color:var(--burgundy);margin-top:16px}
@@ -61,11 +65,11 @@ html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
 .open-envelope{pointer-events:auto;width:min(91%,510px);padding:0;position:relative;text-align:center;color:var(--cream);perspective:1200px}
 .envelope-model{position:relative;display:block;aspect-ratio:1.62;perspective:1000px;filter:drop-shadow(0 14px 13px #20051050)}
 .envelope-back,.envelope-note,.envelope-front,.envelope-fold,.envelope-flap{display:block;position:absolute;inset:0;border-radius:2px}
-.envelope-back{background:#dfc9a3 url('/paper.png');border:1px solid #b89c77}
+.envelope-back{background:#dfc9a3 url('/envelope-paper.png') 0 0/180px 180px;border:1px solid #b89c77}
 .envelope-note{inset:6% 5% 4%;display:grid;place-items:center;background:#fff8ea url('/paper.png');outline:1px solid #c8ab7e;outline-offset:-9px;color:var(--burgundy)}
-.envelope-front{background: url('/paper.png'),linear-gradient(140deg,#f4e5c8,#dfcaa6);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
-.envelope-fold{background:url('/paper.png'),linear-gradient(30deg,#f9efd8,#f0dfbf 72%,#cab28f);clip-path:polygon(0 100%,48% 43%,52% 43%,100% 100%)}
-.envelope-flap{transform-origin:center top;background:url('/paper.png'),linear-gradient(168deg,#fff4dd,#f0dfbe 52%,#bf9f76 78%);clip-path:polygon(0 0,100% 0,51% 59%,49% 59%);backface-visibility:visible}
+.envelope-front{background: url('/envelope-paper.png') 0 0/180px 180px,linear-gradient(140deg,#f4e5c8,#dfcaa6);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.envelope-fold{background:url('/envelope-paper.png') 11px 53px/180px 180px,linear-gradient(30deg,#f9efd8,#f0dfbf 72%,#cab28f);clip-path:polygon(0 100%,48% 43%,52% 43%,100% 100%)}
+.envelope-flap{transform-origin:center top;background:url('/envelope-paper.png') 37px 19px/180px 180px,linear-gradient(168deg,#fff4dd,#f0dfbe 52%,#bf9f76 78%);clip-path:polygon(0 0,100% 0,51% 59%,49% 59%);backface-visibility:visible}
 .wax-seal{position:absolute;left:50%;top:55%;margin:-29px 0 0 -30px;display:grid;place-items:center;width:60px;height:58px;border-radius:45% 52% 43% 51%;background:radial-gradient(ellipse at 36% 22%,#9c4557,#721c37 54%,#430c20 83%);color:#e8c18a;box-shadow:inset 2px 2px 2px #bd7080aa,inset -2px -3px 4px #370817,0 3px 4px #4d251b66}
 .wax-seal:before{content:"";position:absolute;inset:5px;border:1px solid #9c5263;border-radius:49% 44% 50% 45%;box-shadow:inset 0 1px 2px #3e081b}
 .wax-seal .monogram{font-size:27px;text-shadow:0 1px 1px #300312}.open-label{display:inline-block;margin-top:20px;padding:7px 13px;background:#340512cf;border-radius:2px}.open-label span{color:var(--gold)}

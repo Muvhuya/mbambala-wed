@@ -1,3 +1,4 @@
+import { Monogram } from './Marks'
 import { PaperSoundControl } from './PaperAudio'
 import { EnvelopeModel } from './EnvelopeModel'
 
@@ -16,6 +17,9 @@ export function Threadwork({className=''}:{className?:string}) {
 export function Prelude() {
   return <div id="prelude" data-lenis-prevent="" aria-label="Welcome" role="region">
     <button type="button" id="enter-invitation" aria-label="Open invitation">
+      <span className="welcome-monogram" aria-hidden="true">
+        <Threadwork/><Monogram/><Threadwork/>
+      </span>
       <EnvelopeModel letter/>
       <span className="welcome-label">Open invitation <span aria-hidden="true">→</span>
         <small className="scroll-hint">Scroll to open</small><small className="swipe-hint">Swipe up to open</small>
