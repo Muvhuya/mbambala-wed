@@ -114,6 +114,7 @@ test('Guest replies, edit, shared number, lost response, retry and authorisation
   await page.getByRole('button',{name:'Send RSVP'}).click()
   await expect(page.getByText('Response saved for Second Test Guest')).toBeVisible()
   await page.reload()
+  await page.locator('#enter-invitation').click()
   await page.getByText('Reply directly to the couple',{exact:true}).click()
   await expect(page.getByText('Response saved for Second Test Guest')).toBeVisible()
   const ids=await page.evaluate(()=>JSON.parse(localStorage.getItem('lm-replies-v1')!))

@@ -48,7 +48,7 @@ export default function Cover() {
     </header>
     <div className="cover-body"><div className="cover-type">
       <div className="eyebrow opening"><Ornament/>{w.opening}<Ornament/></div>
-      <h1 aria-label={w.couple}><span>{w.names[0]}</span><i><b/>&amp;<b/></i><span>{w.names[1]}</span></h1>
+      <h1 tabIndex={-1} aria-label={w.couple}><span>{w.names[0]}</span><i><b/>&amp;<b/></i><span>{w.names[1]}</span></h1>
       <p className="dateline">{w.shortDate}<span className="diamond"/>{w.town}</p>
       <CalendarLink/>
     </div></div>

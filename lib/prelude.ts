@@ -1,9 +1,11 @@
-// Start before first paint. A short fail-open timer also works before hydration.
+// Set up the welcome screen before paint so its button works before hydration.
 export const startPrelude = `(() => {
   const root = document.documentElement;
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const nav = performance.getEntriesByType('navigation')[0];
-  if (location.pathname === '/' && nav?.type === 'reload') {
+  const reload = nav?.type === 'reload';
+  if (location.pathname !== '/') return;
+  if (reload) {
     const restoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
@@ -17,25 +19,18 @@ export const startPrelude = `(() => {
         history.scrollRestoration = restoration;
       });
     }, { once: true });
-    return;
   }
-  if (preference.matches || location.hash || (nav && nav.type !== 'navigate')) return;
+  if (preference.matches || location.hash || nav?.type === 'back_forward') return;
   try {
-    if (sessionStorage.getItem('lm-prelude')) return;
-    sessionStorage.setItem('lm-prelude', '1');
-  } catch { return; }
+    if (!reload && sessionStorage.getItem('lm-prelude')) return;
+  } catch {}
   root.classList.add('with-prelude');
-  function leave() {
+  function enter(event) {
+    if (!event.target.closest?.('#enter-invitation')) return;
+    try { sessionStorage.setItem('lm-prelude', '1'); } catch {}
     root.classList.remove('with-prelude');
-    clearTimeout(timer);
-    for (const event of events) window.removeEventListener(event, leave);
-    preference.removeEventListener('change',leave);
-    document.removeEventListener('click',clicked);
+    document.removeEventListener('click', enter);
+    document.querySelector('#home h1')?.focus({ preventScroll: true });
   }
-  function clicked(e) { if (e.target.closest?.('#skip-prelude')) leave(); }
-  const events = ['keydown','wheel','touchmove','scroll','hashchange','pagehide'];
-  for (const event of events) window.addEventListener(event, leave, {passive:true});
-  preference.addEventListener('change',leave);
-  document.addEventListener('click',clicked);
-  const timer = setTimeout(leave, 2180);
+  document.addEventListener('click', enter);
 })();`
