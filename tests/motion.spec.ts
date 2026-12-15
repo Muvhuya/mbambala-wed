@@ -1,0 +1,110 @@
+import { test, expect } from '@playwright/test'
+import type { Page, TestInfo } from '@playwright/test'
+
+const sizes=[[360,720],[390,844],[393,852],[430,932],[768,1024],[1440,900],[1920,1080]]
+async function jump(page:Page,selector:string,offset=0) {
+  await page.locator(selector).first().evaluate((el,offset)=>{
+    window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-window.innerHeight*offset,behavior:'instant'})
+  },offset)
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+}
+async function still(page:Page,info:TestInfo,name:string) {
+  await page.screenshot({path:info.outputPath(name+'.jpg'),quality:58,timeout:55000})
+}
+for (const [width,height] of sizes) {
+  test('Cinematic scroll at '+width+' × '+height,async({page},info)=>{
+    test.setTimeout(120000)
+    const problems:string[]=[]
+    page.on('pageerror',e=>problems.push(e.message))
+    await page.setViewportSize({width,height})
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    const full=width===393 || width===1440
+    await page.goto('/',{waitUntil:'domcontentloaded'})
+    await expect(page.locator('#prelude')).toBeHidden({timeout:8000})
+    await expect(page.locator('.reply-stage')).toHaveClass(/sealed/)
+    await page.evaluate(()=>document.fonts.ready)
+    await still(page,info,'hero')
+    await page.evaluate(()=>window.scrollTo({top:innerHeight*.36,behavior:'instant'}))
+    await expect.poll(()=>page.locator('.cover h1').evaluate(el=>Number(getComputedStyle(el).opacity))).toBeLessThan(.99)
+    if(full) await still(page,info,'hero-moving')
+    await jump(page,'.letter',.67)
+    if(full) await still(page,info,'curtains')
+    await jump(page,'.letter',0)
+    if(full) await still(page,info,'letter')
+    await jump(page,'.story')
+    if(full) await still(page,info,'story')
+    await jump(page,'.heritage')
+    if(full) await still(page,info,'heritage')
+    await jump(page,'.details')
+    if(full) await still(page,info,'details')
+    await jump(page,'.countdown')
+    await expect(page.locator('.digits').first()).toContainText(/\d+/)
+    if(full) await still(page,info,'countdown')
+    // Arrive at the packet before its automatic opening point, then open immediately.
+    await jump(page,'.open-envelope',.84)
+    if(full) {
+      await jump(page,'.open-envelope',.30)
+      await still(page,info,'envelope')
+    }
+    await page.locator('.open-envelope').evaluate((button:HTMLElement)=>button.click())
+    await expect(page.locator('.reply-stage')).not.toHaveClass(/sealed/)
+    await jump(page,'.reply-panel',.06)
+    if(full) await still(page,info,'paper')
+    await jump(page,'.closing')
+    await still(page,info,'closing')
+    await jump(page,'.cover')
+    await expect.poll(()=>page.locator('.cover h1').evaluate(el=>Number(getComputedStyle(el).opacity))).toBeGreaterThan(.99)
+    await expect(page.getByRole('link',{name:'RSVP',exact:true})).toHaveAttribute('href','https://luma.com/b6nv2lox')
+    await page.goto('/#rsvp')
+    await expect(page.getByRole('link',{name:'RSVP on Luma'})).toBeVisible()
+    await page.reload()
+    await expect(page.locator('.reply-stage')).not.toHaveClass(/sealed/)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
+    expect(problems).toEqual([])
+  })
+}
+
+test('The opening is skippable, once per session, and the countdown celebrates at arrival',async({page},info)=>{
+  test.setTimeout(120000)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/',{waitUntil:'commit'})
+  await expect(page.locator('#skip-prelude')).toBeVisible()
+  await still(page,info,'opening')
+  await page.locator('#skip-prelude').dispatchEvent('click')
+  await expect(page.locator('#prelude')).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#prelude')).toBeHidden()
+  await expect(page.locator('.reply-stage')).toHaveClass(/sealed/)
+  await jump(page,'.open-envelope',.35)
+  await expect(page.locator('.reply-stage')).not.toHaveClass(/sealed/,{timeout:6000})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(page.locator('html')).not.toHaveClass(/lenis/)
+  await page.clock.install({time:new Date('2027-05-01T08:29:58Z')})
+  await page.reload()
+  await expect(page.locator('.digits').last()).toContainText(/0[12]/)
+  await page.clock.fastForward(3000)
+  await expect(page.locator('#countdown')).toContainText('The day we’ve been waiting for is here.')
+})
+
+test('An open RSVP stays open through viewport and motion changes',async({page},info)=>{
+  test.setTimeout(90000)
+  await page.setViewportSize({width:1440,height:900})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/')
+  await expect(page.locator('.reply-stage')).toHaveClass(/sealed/)
+  await page.mouse.wheel(0,320)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(50)
+  await expect(page.locator('html')).not.toHaveClass(/lenis-scrolling/)
+  await jump(page,'.open-envelope',.24)
+  await expect.poll(()=>page.locator('.envelope-flap').evaluate(el=>getComputedStyle(el).transform)).not.toBe('none')
+  await still(page,info,'flap-opening')
+  await expect(page.locator('.reply-stage')).not.toHaveClass(/sealed/,{timeout:7000})
+  await page.getByText('Reply directly to the couple',{exact:true}).click()
+  await page.getByLabel('Full name').fill('Viewport review')
+  await page.setViewportSize({width:390,height:844})
+  await expect(page.locator('.reply-stage')).not.toHaveClass(/sealed/)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await expect(page.getByLabel('Full name')).toHaveValue('Viewport review')
+  await expect(page.locator('.reply-panel')).toHaveCSS('opacity','1')
+})
