@@ -1,5 +1,4 @@
 import { Monogram } from './Marks'
-import { PaperSoundControl } from './PaperAudio'
 import { EnvelopeModel } from './EnvelopeModel'
 
 // Stepped contours cross pairs of straight warp lines. Both ends mirror across the centre.
@@ -25,6 +24,5 @@ export function Prelude() {
         <small className="scroll-hint">Scroll to open</small><small className="swipe-hint">Swipe up to open</small>
       </span>
     </button>
-    <PaperSoundControl/>
   </div>
 }

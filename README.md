@@ -1,6 +1,6 @@
 # Lungile & Muvhuya’s wedding invitation
 
-A local, mobile-first Next.js invitation for Saturday, 1 May 2027 in Tweefontein K. The app uses the supplied photographs, fonts and instrumental track. Music starts when a guest chooses Play music.
+A local, mobile-first Next.js invitation for Saturday, 1 May 2027 in Tweefontein K. The app uses the supplied photographs, fonts and instrumental track. Opening the envelope starts the wedding music when the browser permits playback. Guests can pause or resume it on the cover.
 
 ## Local preview
 
@@ -58,7 +58,7 @@ An ephemeral or multi-instance filesystem cannot serve as durable shared SQLite 
 
 ## Motion and editorial content
 
-The welcome screen waits for a downward scroll, an upward swipe, or activation of **Open invitation**, then opens onto the cover. A short pull settles back. A longer pull releases the seal and draws out the letter. Paper sound follows the movement of the envelope and scrolling through the invitation letter. The sound controls work independently of the wedding music; choose **Enable paper sound** when the browser requires a tap for audio. Refreshing returns to the welcome screen. Reduced-motion visits, fresh section links and browser history navigation go straight to the invitation. The header RSVP link and the envelope’s **RSVP on Luma** button open the event configured in `wedding.rsvpURL`. Guests who use **Reply directly to the couple** use the local RSVP form. The SQLite guest list and email queue cover direct replies only.
+The welcome screen waits for a downward scroll, an upward swipe, or activation of **Open invitation**, then opens onto the cover. A short pull settles back. A longer pull releases the seal and draws out the letter. The welcome screen is silent until the guest opens the envelope. Paper sound follows scrolling through the invitation letter. The sound controls work independently of the wedding music; choose **Enable paper sound** when the browser requires a tap for audio. Refreshing returns to the welcome screen. Reduced-motion visits, fresh section links and browser history navigation go straight to the invitation. The header RSVP link and the envelope’s **RSVP on Luma** button open the event configured in `wedding.rsvpURL`. Guests who use **Reply directly to the couple** use the local RSVP form. The SQLite guest list and email queue cover direct replies only.
 
 Edit `editorial` in `lib/content.ts` to change the story spreads, heritage text and closing. Story copy currently draws on the invitation letter. Add approved photographs to `public/images/`, then fill `attirePhotos` with objects containing `src`, `alt` and an optional `caption`. Set `venuePhoto` to an object with the same fields when the couple approves a venue image. Empty collections and the unset venue photograph stay off the page. The countdown uses the same arrival instant as the calendar invitation.
 

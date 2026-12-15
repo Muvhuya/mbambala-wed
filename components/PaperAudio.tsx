@@ -20,6 +20,7 @@ export function PaperAudio() {
         button.setAttribute('aria-pressed',String(on))
       })
     }
+    const letterActive=()=>inLetter && !document.documentElement.classList.contains('with-prelude')
     function unlock() {
       if(muted || disposed) return
       try {
@@ -30,7 +31,7 @@ export function PaperAudio() {
       } catch { /* Motion remains usable without audio output. */ }
     }
     document.addEventListener('wheel',event=>{
-      if(!ctx && !muted && !event.ctrlKey && (inLetter || (event.target as Element).closest?.('#prelude')))unlock()
+      if(!ctx && !muted && !event.ctrlKey && letterActive())unlock()
     },options)
     function rustle(strength:number) {
       if(!ctx || ctx.state!=='running' || muted || document.hidden || strength<.035)return
@@ -67,17 +68,16 @@ export function PaperAudio() {
     buttons.forEach(b=>b.addEventListener('click',toggle,options))
     function activate(event:Event) {
       const target=event.target as Element
-      if(!target.closest?.('[data-paper-sound]') && (target.closest?.('#prelude') || inLetter))unlock()
+      if(!target.closest?.('[data-paper-sound]') && letterActive())unlock()
     }
     for(const name of ['click','touchend','keydown'])document.addEventListener(name,activate,options)
-    document.addEventListener('paper-movement',event=>rustle((event as CustomEvent<number>).detail),options)
     const observer=new IntersectionObserver(([entry])=>{inLetter=entry.isIntersecting;lastY=scrollY},{rootMargin:'-15% 0px'})
     observer.observe(letter)
     let lastScroll=performance.now()
     window.addEventListener('scroll',()=>{
       const y=scrollY, time=performance.now()
       const speed=Math.abs(y-lastY)/Math.max(12,time-lastScroll)
-      if(inLetter && !document.documentElement.classList.contains('with-prelude')) rustle(Math.min(1,speed*.6))
+      if(letterActive()) rustle(Math.min(1,speed*.6))
       lastY=y;lastScroll=time
     },options)
     return ()=>{disposed=true;listeners.abort();observer.disconnect();if(ctx){ctx.onstatechange=null;void ctx.close().catch(()=>{})}}

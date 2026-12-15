@@ -23,7 +23,6 @@ html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
 @keyframes lift-paper-flap{0%{z-index:4;transform:rotateX(0);filter:brightness(1)}50%{z-index:4;filter:brightness(.86)}51%{z-index:0}100%{z-index:0;transform:rotateX(173deg);filter:brightness(.93)}}
 .opening-invitation #prelude,.opening-invitation #prelude :is(.wax-seal,.envelope-flap,.envelope-note,.welcome-label,.welcome-monogram){animation-play-state:paused}
 .paper-sound{min-height:44px;padding:5px 12px;font:12px var(--sans);text-decoration:underline;text-underline-offset:4px;color:inherit}
-#prelude .paper-sound{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;color:var(--gold)}
 .letter .paper-sound{color:var(--burgundy);margin-top:16px}
 @keyframes reveal-cover{to{opacity:0}}
 .threadwork{stroke:currentColor;stroke-width:1.15;pointer-events:none}

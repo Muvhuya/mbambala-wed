@@ -46,8 +46,6 @@ export const startPrelude = `(() => {
     const step = Math.sign(delta)*Math.min(Math.abs(delta)*(1-Math.exp(-dt/68)), dt/(committed?1450:850));
     position = Math.abs(delta)<.0006 ? target : position+step;
     for (const motion of motions) motion.currentTime = position*1920;
-    const rubbing = position>.08 && position<.82 ? Math.min(1,Math.abs(step)*1300/dt) : 0;
-    if (rubbing) document.dispatchEvent(new CustomEvent('paper-movement',{detail:rubbing}));
     if (position===1 && committed) return finish();
     if (position===0 && target===0) {
       root.classList.remove('opening-invitation'); motions=undefined; frame=0; return;
@@ -65,7 +63,15 @@ export const startPrelude = `(() => {
     }
     if (!frame) { lastFrame=performance.now(); frame=requestAnimationFrame(paint); }
   }
-  function commit() { committed=true; clearTimeout(settling); pull(1); }
+  function commit() {
+    if (committed) return;
+    committed=true;
+    clearTimeout(settling);
+    // Start inside the opening gesture, before the animation yields to the browser.
+    const music=document.getElementById('wedding-music');
+    if (music?.paused) music.play().catch(()=>{ /* The cover's Play music button can retry. */ });
+    pull(1);
+  }
   function settle() { if (target>=.36) commit(); else pull(0); }
   document.addEventListener('click', event => {
     if (event.target.closest?.('#enter-invitation')) commit();
@@ -78,7 +84,7 @@ export const startPrelude = `(() => {
     if (target>=.96) commit(); else settling=setTimeout(settle,190);
   }, options);
   document.addEventListener('touchstart', event => {
-    if(committed || event.target.closest?.('[data-paper-sound]'))return;
+    if(committed)return;
     clearTimeout(settling);
     touch=event.touches.length===1?event.touches[0]:null;
     touchStartProgress=target;

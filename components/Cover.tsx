@@ -14,14 +14,14 @@ export default function Cover() {
   const toggle = useRef<HTMLButtonElement>(null)
   const touch = useRef<[number,number] | null>(null)
   useEffect(() => { if (open) document.querySelector<HTMLAnchorElement>('#main-navigation a')?.focus() }, [open])
+  useEffect(() => { if (audio.current) setPlaying(!audio.current.paused) }, [])
   const navigate = (by:number) => setSlide(i => (i + by + w.photos.length) % w.photos.length)
   useEffect(() => { if (loaded.includes(slide)) setVisible(slide) }, [slide, loaded])
   async function music() {
     if (!audio.current) return
     setSoundError('')
-    if (playing) { audio.current.pause(); return }
+    if (!audio.current.paused) { audio.current.pause(); return }
     try {
-      if (!audio.current.getAttribute('src')) audio.current.src = w.audio
       await audio.current.play()
     } catch { setSoundError(l.musicFailed) }
   }
@@ -54,7 +54,7 @@ export default function Cover() {
     </div></div>
     <div className="cover-foot">
       <div className="music-wrap"><button className="music-btn" aria-label={playing ? l.pause : l.play} onClick={music}><span className="round"><Icon name={playing ? 'pause' : 'music'}/></span><span>{playing ? l.pause : l.play}</span></button>
-        <audio preload="none" loop ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setSoundError(l.musicFailed) }}/>
+        <audio id="wedding-music" preload="none" loop ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setSoundError(l.musicFailed) }}><source src={w.audio} type="audio/mpeg"/></audio>
         <span role="status" className="sound-error">{soundError}</span></div>
       <a className="scroll-cue" href="#invitation" aria-label={l.scrollTo}><span>{l.scroll}</span><Icon name="down"/></a>
       <div className="slides"><span className="slide-count" aria-live="polite" aria-atomic="true"><span className="sr">{l.photo} </span>{String(visible+1).padStart(2,'0')}<b/><span className="sr">{l.of} </span>{String(w.photos.length).padStart(2,'0')}</span>

@@ -132,6 +132,8 @@ test('An upward touch gesture opens the invitation at the cover',async({browser}
   await page.goto('http://127.0.0.1:4181/')
   await expect(page.getByText('Swipe up to open')).toBeVisible()
   const touch=await page.context().newCDPSession(page)
+  const track=page.locator('#wedding-music')
+  await expect(track).toHaveJSProperty('paused',true)
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:160,y:600}]})
   await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:162,y:514}]})
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
@@ -139,10 +141,14 @@ test('An upward touch gesture opens the invitation at the cover',async({browser}
   await expect(page.locator('#prelude')).toBeHidden()
   await expect(page.locator('#home h1')).toBeInViewport()
   expect(await page.evaluate(()=>scrollY)).toBe(0)
+  await expect(page.getByRole('button',{name:'Pause music'})).toBeVisible()
+  await expect.poll(()=>track.evaluate(el=>(el as HTMLAudioElement).currentTime)).toBeGreaterThan(0)
+  await page.getByRole('button',{name:'Pause music'}).click()
+  await expect(track).toHaveJSProperty('paused',true)
   await page.close()
 })
 
-test('Paper rustles while the letter moves and the sound can be muted',async({page})=>{
+test('The welcome opens without paper rustling and the letter has independent paper sound',async({page})=>{
   await page.addInitScript(()=>{
     const original=AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start=function(...args){
@@ -156,17 +162,14 @@ test('Paper rustles while the letter moves and the sound can be muted',async({pa
   })
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto('/')
-  await page.locator('#prelude [data-paper-sound]').click()
-  await expect(page.locator('#prelude [data-paper-sound]')).toHaveAttribute('aria-pressed','true')
-  await page.mouse.wheel(0,70)
-  await expect.poll(()=>page.locator('html').getAttribute('data-grains')).not.toBeNull()
-  await expect(page.locator('html')).not.toHaveClass(/opening-invitation/)
-  await expect(page.locator('#enter-invitation')).toBeVisible()
-  await page.locator('#enter-invitation').press('Enter')
+  await expect(page.locator('#prelude [data-paper-sound]')).toHaveCount(0)
+  const grains=()=>page.locator('html').evaluate(el=>Number(el.dataset.grains??0))
+  await page.mouse.wheel(0,150)
   await expect(page.locator('#prelude')).toBeHidden()
+  expect(await grains()).toBe(0)
   await jump(page,'.letter',.15)
-  await page.waitForTimeout(300)
-  const grains=()=>page.locator('html').evaluate(el=>Number(el.dataset.grains))
+  await page.locator('.letter [data-paper-sound]').click()
+  await expect(page.locator('.letter [data-paper-sound]')).toHaveAttribute('aria-pressed','true')
   const before=await grains()
   await page.mouse.wheel(0,150)
   await expect.poll(grains).toBeGreaterThan(before)
