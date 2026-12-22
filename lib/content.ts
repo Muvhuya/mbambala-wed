@@ -31,7 +31,7 @@ export const wedding = {
   ],
   audio: '/audio/ziphi-nkomo-loop.mp3', calendar: '/wedding.ics',
   nav: [['Home','home'],['Invitation','invitation'],['The Details','details'],['FAQs','faqs']],
-  opening: 'The wedding of', calendarAction: 'Add to calendar', detailsTitle: 'Our wedding day',
+  opening: 'The wedding of', detailsTitle: 'Our wedding day',
   letter: {
     title: 'Dear family & friends,',
     paragraphs: [
@@ -59,9 +59,9 @@ export const wedding = {
 
 export const labels = {
   home: 'Home', skip: 'Skip to invitation', cover: 'Opening invitation', navigation: 'Main navigation',
-  rsvp: 'RSVP', menuOpen:'Open menu', menuClose:'Close menu', play:'Play music', pause:'Pause music',
-  musicFailed:'Music is unavailable. Please try again.', scroll:'Scroll', scrollTo:'Scroll to invitation',
-  previous:'Previous photograph', next:'Next photograph', photo:'Photograph', of:'of', back:'Back to top',
+  rsvp: 'RSVP', menuOpen:'Open menu', menuClose:'Close menu',
+  scroll:'Scroll', scrollTo:'Scroll to invitation',
+  back:'Back to top',
   date:'Date', arrival:'Guest arrival', timeZone:'South African Standard Time', location:'Location', dress:'Dress code',
   pin:'Request a location pin', directions:'Get directions', call:'or call', deadline:'Please reply by',
   savedReplies:'Replies on this browser', guest:'Guest', newGuest:'New guest', openingReply:'Opening your reply…',

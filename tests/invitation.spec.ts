@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
 import ICAL from 'ical.js'
-import { readFile } from 'node:fs/promises'
 
 for (const [width,height] of [[360,720],[393,852],[768,1024],[1440,900]]) {
   test('Invitation at '+width+' × '+height,async({page},info)=>{
@@ -11,7 +10,7 @@ for (const [width,height] of [[360,720],[393,852],[768,1024],[1440,900]]) {
     await page.evaluate(()=>document.fonts.ready)
     await expect(page.locator('h1')).toBeVisible()
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
-    await expect(page.locator('audio')).not.toHaveAttribute('src',/.+/)
+    await expect(page.locator('audio')).toHaveAttribute('preload','none')
     await page.screenshot({path:info.outputPath('cover.jpg'),quality:65})
     await page.keyboard.press('Tab')
     await expect(page.getByText('Skip to invitation')).toBeFocused()
@@ -28,10 +27,9 @@ for (const [width,height] of [[360,720],[393,852],[768,1024],[1440,900]]) {
     await question.focus(); await page.keyboard.press('Enter')
     await expect(page.getByText(/reflects your own heritage/)).toBeVisible()
     await page.getByRole('link',{name:'Back to top'}).click()
-    await page.getByRole('button',{name:'Next photograph'}).click()
-    await expect(page.locator('.slide-count')).toContainText('02')
-    await page.getByRole('button',{name:'Previous photograph'}).click()
-    await expect(page.locator('.slide-count')).toContainText('01')
+    await expect(page.locator('#home .slides, #home .music-btn, a.calendar')).toHaveCount(0)
+    const current=page.locator('.cover-photos .show')
+    const before=await current.getAttribute('data-portrait')
     if (width===393) {
       const touch = await page.context().newCDPSession(page)
       await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true})
@@ -39,7 +37,7 @@ for (const [width,height] of [[360,720],[393,852],[768,1024],[1440,900]]) {
       await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:70,y:210}]})
       await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       await touch.detach()
-      await expect(page.locator('.slide-count')).toContainText('02')
+      await expect(current).not.toHaveAttribute('data-portrait',before!)
     }
     await page.locator('#rsvp').scrollIntoViewIfNeeded()
     await expect(page.getByRole('link',{name:'RSVP on Luma'})).toHaveAttribute('href','https://luma.com/b6nv2lox')
@@ -48,17 +46,26 @@ for (const [width,height] of [[360,720],[393,852],[768,1024],[1440,900]]) {
   })
 }
 
-test('Music, calendar download, pin and fallback contact',async({page})=>{
+test('Cover portraits crossfade every five seconds after opening',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto('/')
-  await page.getByRole('button',{name:'Play music'}).click()
-  await expect(page.getByRole('button',{name:'Pause music'})).toBeVisible()
-  await expect.poll(()=>page.locator('audio').evaluate(a=>(a as HTMLAudioElement).currentTime),{timeout:20000}).toBeGreaterThan(0)
-  await page.getByRole('button',{name:'Pause music'}).click()
-  await expect(page.getByRole('button',{name:'Play music'})).toBeVisible()
-  const pending=page.waitForEvent('download')
-  await page.getByRole('link',{name:'Add to calendar'}).first().click()
-  const file=await pending
-  const text=await readFile((await file.path())!,'utf8')
+  const current=page.locator('.cover-photos .show')
+  await page.waitForTimeout(5200)
+  await expect(current).toHaveAttribute('data-portrait','1')
+  await page.locator('#enter-invitation').click()
+  await expect(page.locator('#prelude')).toBeHidden()
+  await expect(page.locator('#home button:not(.menu-toggle), a.calendar')).toHaveCount(0)
+  for (const next of ['2','3','1']) {
+    const start=Date.now()
+    await expect(current).toHaveAttribute('data-portrait',next,{timeout:7000})
+    expect(Date.now()-start).toBeGreaterThan(3900)
+    await expect(current).toHaveCSS('transition-duration','1.4s')
+  }
+})
+
+test('Calendar file, pin and fallback contact',async({page})=>{
+  await page.goto('/')
+  const text=await (await page.request.get('/wedding.ics')).text()
   expect(text.split('\r\n').join('')).not.toMatch(/[\r\n]/)
   const component=new ICAL.Component(ICAL.parse(text)).getFirstSubcomponent('vevent')!
   const event=new ICAL.Event(component)

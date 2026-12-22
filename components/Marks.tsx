@@ -21,5 +21,4 @@ const paths = {
 export function Icon({name}:{name:keyof typeof paths}) {
   return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
-export function CalendarLink() { return <a className="calendar" href={w.calendar} download><Icon name="calendar"/>{w.calendarAction}</a> }
 export function PinLink() { return <a className="text-link" href={w.mapURL || w.sms}>{w.mapURL ? l.directions : l.pin} <span aria-hidden="true">↗</span></a> }

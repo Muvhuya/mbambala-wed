@@ -1,6 +1,6 @@
 # Lungile & Muvhuya’s wedding invitation
 
-A local, mobile-first Next.js invitation for Saturday, 1 May 2027 in Tweefontein K. The app uses the supplied photographs, fonts and instrumental track. Opening the envelope starts the wedding music when the browser permits playback. Guests can pause or resume it on the cover.
+A local, mobile-first Next.js invitation for Saturday, 1 May 2027 in Tweefontein K. The app uses the supplied photographs, fonts and instrumental track. Opening the envelope starts the wedding music when the browser permits playback. The cover portraits rotate every five seconds while in view.
 
 ## Local preview
 

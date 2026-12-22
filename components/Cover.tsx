@@ -1,33 +1,55 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { wedding as w, labels as l, photoSources } from '@/lib/content'
-import { CalendarLink, Icon, Monogram, Ornament } from './Marks'
+import { Icon, Monogram, Ornament } from './Marks'
 
 const portraits = w.portraits
 
 export default function Cover() {
-  const [slide, setSlide] = useState(0)
   const [visible, setVisible] = useState(0)
-  const [loaded, setLoaded] = useState<number[]>([0])
   const [open, setOpen] = useState(false)
-  const [playing, setPlaying] = useState(false)
-  const [soundError, setSoundError] = useState('')
-  const audio = useRef<HTMLAudioElement>(null)
+  const cover = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const touch = useRef<[number,number] | null>(null)
   useEffect(() => { if (open) document.querySelector<HTMLAnchorElement>('#main-navigation a')?.focus() }, [open])
-  useEffect(() => { if (audio.current) setPlaying(!audio.current.paused) }, [])
-  const navigate = (by:number) => setSlide(i => (i + by + portraits.length) % portraits.length)
-  useEffect(() => { if (loaded.includes(slide)) setVisible(slide) }, [slide, loaded])
-  async function music() {
-    if (!audio.current) return
-    setSoundError('')
-    if (!audio.current.paused) { audio.current.pause(); return }
-    try {
-      await audio.current.play()
-    } catch { setSoundError(l.musicFailed) }
+
+  function navigate(by:number) {
+    const images = cover.current?.querySelectorAll<HTMLImageElement>('[data-portrait]')
+    if (!images) return
+    setVisible(current => {
+      for (let step=1; step<images.length; step++) {
+        const next = (current + by*step + images.length) % images.length
+        if (images[next].complete && images[next].naturalWidth) return next
+      }
+      return current
+    })
   }
-  return <section id="home" className="cover" aria-label={l.cover}
+
+  useEffect(() => {
+    let inView = false
+    let timer:number | undefined
+    function schedule() {
+      window.clearInterval(timer)
+      if (inView && !document.hidden && !document.documentElement.classList.contains('with-prelude')) {
+        timer = window.setInterval(() => navigate(1), 5000)
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      schedule()
+    })
+    observer.observe(cover.current!)
+    document.addEventListener('invitation-opened', schedule)
+    document.addEventListener('visibilitychange', schedule)
+    return () => {
+      observer.disconnect()
+      window.clearInterval(timer)
+      document.removeEventListener('invitation-opened', schedule)
+      document.removeEventListener('visibilitychange', schedule)
+    }
+  }, [])
+
+  return <section ref={cover} id="home" className="cover" aria-label={l.cover}
     onTouchStart={e => { touch.current = [e.touches[0].clientX,e.touches[0].clientY] }}
     onTouchEnd={e => {
       if (!touch.current) return
@@ -35,9 +57,9 @@ export default function Cover() {
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)*1.5) navigate(dx < 0 ? 1 : -1)
       touch.current = null
     }}>
-    <div className="cover-photos">{portraits.map((p,i) => (loaded.includes(i) || i === slide) &&
-      <img data-portrait={i+1} key={p.src} src={p.src} srcSet={photoSources(p.src)} sizes={i===0?'(max-width:700px) 100svh, 100vw':'(max-width:700px) 100vw, (orientation:portrait) 100vw, 66vw'} alt={p.alt} aria-hidden={visible !== i} fetchPriority={i === 0 ? 'high' : 'auto'}
-        className={visible === i ? 'show' : ''} onLoad={() => setLoaded(prev => prev.includes(i) ? prev : [...prev,i])}/>)}</div>
+    <div className="cover-photos">{portraits.map((p,i) =>
+      <img data-portrait={i+1} key={p.src} src={p.src} srcSet={photoSources(p.src)} sizes={i===0?'(max-width:700px) 100svh, 100vw':'(max-width:700px) 100vw, (orientation:portrait) 100vw, 66vw'} alt={p.alt} aria-hidden={visible !== i} fetchPriority={i === 0 ? 'high' : 'low'}
+        className={visible === i ? 'show' : ''}/>)}</div>
     <div className="cover-shade" aria-hidden="true"/>
     <header className="topbar" onKeyDown={e => { if (e.key === 'Escape' && open) { setOpen(false); toggle.current?.focus() } }}
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
@@ -52,16 +74,10 @@ export default function Cover() {
       <div className="eyebrow opening"><Ornament/>{w.opening}<Ornament/></div>
       <h1 tabIndex={-1} aria-label={w.couple}><span>{w.names[0]}</span><i><b/>&amp;<b/></i><span>{w.names[1]}</span></h1>
       <p className="dateline">{w.shortDate}<span className="diamond"/>{w.town}</p>
-      <CalendarLink/>
     </div></div>
     <div className="cover-foot">
-      <div className="music-wrap"><button className="music-btn" aria-label={playing ? l.pause : l.play} onClick={music}><span className="round"><Icon name={playing ? 'pause' : 'music'}/></span><span>{playing ? l.pause : l.play}</span></button>
-        <audio id="wedding-music" preload="none" loop ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setSoundError(l.musicFailed) }}><source src={w.audio} type="audio/mpeg"/></audio>
-        <span role="status" className="sound-error">{soundError}</span></div>
+      <audio id="wedding-music" preload="none" loop src={w.audio}/>
       <a className="scroll-cue" href="#invitation" aria-label={l.scrollTo}><span>{l.scroll}</span><Icon name="down"/></a>
-      <div className="slides"><span className="slide-count" aria-live="polite" aria-atomic="true"><span className="sr">{l.photo} </span>{String(visible+1).padStart(2,'0')}<b/><span className="sr">{l.of} </span>{String(portraits.length).padStart(2,'0')}</span>
-        <button className="round" aria-label={l.previous} onClick={() => navigate(-1)}><Icon name="left"/></button>
-        <button className="round" aria-label={l.next} onClick={() => navigate(1)}><Icon name="right"/></button></div>
     </div>
   </section>
 }

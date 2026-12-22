@@ -127,9 +127,9 @@ test('An open RSVP stays open through viewport and motion changes',async({page},
   await expect(page.locator('.reply-panel')).toHaveCSS('opacity','1')
 })
 
-test('An upward touch gesture opens the invitation at the cover',async({browser})=>{
+test('An upward touch gesture opens the invitation at the cover',async({browser,baseURL})=>{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'})
-  await page.goto('http://127.0.0.1:4181/')
+  await page.goto(baseURL!)
   await expect(page.getByText('Swipe up to open')).toBeVisible()
   const touch=await page.context().newCDPSession(page)
   const track=page.locator('#wedding-music')
@@ -141,10 +141,8 @@ test('An upward touch gesture opens the invitation at the cover',async({browser}
   await expect(page.locator('#prelude')).toBeHidden()
   await expect(page.locator('#home h1')).toBeInViewport()
   expect(await page.evaluate(()=>scrollY)).toBe(0)
-  await expect(page.getByRole('button',{name:'Pause music'})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Pause music'})).toHaveCount(0)
   await expect.poll(()=>track.evaluate(el=>(el as HTMLAudioElement).currentTime)).toBeGreaterThan(0)
-  await page.getByRole('button',{name:'Pause music'}).click()
-  await expect(track).toHaveJSProperty('paused',true)
   await page.close()
 })
 

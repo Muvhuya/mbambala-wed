@@ -5,7 +5,7 @@ import Countdown from '@/components/Countdown'
 import Motion from '@/components/Motion'
 import Cover from '@/components/Cover'
 import RSVP from '@/components/RSVP'
-import { CalendarLink, Icon, Monogram, Ornament, PinLink } from '@/components/Marks'
+import { Icon, Monogram, Ornament, PinLink } from '@/components/Marks'
 
 export default function Home() {
   return <><a className="skip" href="#invitation">{l.skip}</a><Prelude/><main><Cover/><div className="weave" aria-hidden="true"/>
@@ -24,7 +24,7 @@ export default function Home() {
           ['pin',l.location,w.location],['attire',l.dress,w.attire]
         ] as const).map(([icon,label,value]) => <div key={label}><span className="detail-rule" aria-hidden="true"/><Icon name={icon}/><div><dt>{label}</dt><dd>{value}</dd>
           {icon === 'pin' && <div className="pin-options"><PinLink/><a href={w.tel}>{w.phoneDisplay}</a></div>}</div></div>)}</dl>
-        <CalendarLink/></div></div>
+      </div></div>
     </section>
     <OptionalPhotography/><Countdown/>
     <section id="faqs" className="guide"><div className="guide-intro"><Ornament/><h2>{w.guide.title}</h2><p>{w.guide.intro}</p>

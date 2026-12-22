@@ -35,6 +35,7 @@ export const startPrelude = `(() => {
     listeners.abort();
     clearTimeout(settling);
     root.classList.remove('with-prelude', 'opening-invitation');
+    document.dispatchEvent(new Event('invitation-opened'));
     try { sessionStorage.setItem('lm-prelude', '1'); } catch {}
     document.querySelector('#home h1')?.focus({ preventScroll: true });
   }
@@ -69,7 +70,7 @@ export const startPrelude = `(() => {
     clearTimeout(settling);
     // Start inside the opening gesture, before the animation yields to the browser.
     const music=document.getElementById('wedding-music');
-    if (music?.paused) music.play().catch(()=>{ /* The cover's Play music button can retry. */ });
+    if (music?.paused) music.play().catch(()=>{ /* Playback may be blocked for wheel gestures. */ });
     pull(1);
   }
   function settle() { if (target>=.36) commit(); else pull(0); }
