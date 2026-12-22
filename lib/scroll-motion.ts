@@ -14,20 +14,23 @@ export function mountMotion() {
   },context=>{
     if (!context.conditions?.motion) return
     const desktop=Boolean(context.conditions.desktop)
-    const lenis=desktop && context.conditions.wheel ? new Lenis({lerp:.14,autoRaf:false,anchors:false}) : null
+    // Smooth wheel deltas on the GSAP clock. Leave touch inertia and hash links to the browser.
+    const lenis=context.conditions.wheel ? new Lenis({
+      lerp:.095, wheelMultiplier:.92, syncTouch:false, autoRaf:false, anchors:false
+    }) : null
     const tick=(time:number)=>lenis?.raf(time*1000)
     if (lenis) {lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(tick)}
-    const scrub=(trigger:string|Element,start='top bottom',end='bottom top')=>({trigger,start,end,scrub:true})
+    const scrub=(trigger:string|Element,start='top bottom',end='bottom top')=>({trigger,start,end,scrub:lenis ? true : .22})
     const enter=(trigger:string|Element,start='top 88%')=>({trigger,start,once:true})
     const reveal=(targets:gsap.TweenTarget,trigger:string|Element)=>gsap.from(targets,{y:desktop?24:12,opacity:.68,duration:1,stagger:.08,ease:'power3.out',scrollTrigger:enter(trigger)})
     const hero=gsap.timeline({scrollTrigger:scrub('.cover','top top','bottom top')})
-    hero.to('.cover-photos',{scale:1.1,yPercent:desktop?12:6,ease:'none'},0)
+    hero.to('.cover-photos',{scale:1.06,yPercent:desktop?8:3,ease:'none'},0)
       .to('.cover h1',{opacity:0,yPercent:-12,ease:'power2.inOut'},0)
       .to('.cover-shade',{opacity:.62,ease:'none'},0)
 
-    gsap.timeline({scrollTrigger:scrub('.letter','top 98%','top 33%')})
-      .fromTo('.curtains b:first-child',{xPercent:0},{xPercent:-101,ease:'power2.inOut'},0)
-      .fromTo('.curtains b:last-child',{xPercent:0},{xPercent:101,ease:'power2.inOut'},0)
+    gsap.timeline({scrollTrigger:scrub('.letter','top bottom','top 30%')})
+      .fromTo('.curtains b:first-child',{xPercent:0},{xPercent:-101,ease:'sine.inOut'},0)
+      .fromTo('.curtains b:last-child',{xPercent:0},{xPercent:101,ease:'sine.inOut'},0)
     gsap.fromTo('.letter',{'--paper-fold':1},{'--paper-fold':.45,ease:'none',scrollTrigger:{...scrub('.letter','top 75%','bottom 30%'),scrub:.35}})
     const splits=SplitText.create('.letter-text p',{type:'lines',autoSplit:true,aria:'auto',onSplit(self){
       return gsap.from(self.lines,{opacity:.76,y:10,stagger:.08,duration:.85,ease:'power3.out',scrollTrigger:enter(self.elements[0])})

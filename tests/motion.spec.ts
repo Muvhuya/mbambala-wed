@@ -191,3 +191,20 @@ test('The story album turns over, wraps and returns focus to the selected print'
   await expect(album).toBeHidden()
   await expect(tiles.first()).toBeFocused()
 })
+
+test('The cover scroll link glides into the invitation',async({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/#home')
+  await expect(page.locator('html')).toHaveClass(/lenis/)
+  await page.evaluate(()=>{
+    window.addEventListener('scroll',()=>{
+      const top=document.querySelector('#invitation')!.getBoundingClientRect().top
+      if(scrollY>10 && top>10) document.documentElement.dataset.gliding='true'
+    })
+  })
+  await page.locator('.scroll-cue').click()
+  await expect(page.locator('html')).toHaveAttribute('data-gliding','true')
+  await expect.poll(()=>page.locator('#invitation').evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+  await expect(page).toHaveURL(/#invitation$/)
+})

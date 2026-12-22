@@ -1,4 +1,4 @@
-html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
 #prelude,.curtains,.envelope-scene{display:none}
 .with-prelude #prelude{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 47%,#591025,#340512 72%);touch-action:pan-x pinch-zoom;overflow:hidden}
 #enter-invitation{width:min(82vw,62svh,510px);padding:0;position:relative;color:var(--cream);text-align:center}
