@@ -19,12 +19,17 @@ export const wedding = {
   rsvpURL: 'https://luma.com/b6nv2lox',
   registryURL: null as string | null,
   mapURL: null as string | null, deadline: null as string | null,
+  portraits: [
+    {src:'/images/hero/portrait-01.webp', width:1536, alt:'Lungile and Muvhuya dressed in white, seated together in a vintage cream car.'},
+    {src:'/images/hero/portrait-02.webp', width:1365, alt:'Lungile and Muvhuya reading their wedding newspaper together on a sofa.'},
+    {src:'/images/hero/portrait-03.webp', width:1365, alt:'Lungile and Muvhuya embracing beneath a basket of garden flowers.'}
+  ],
   photos: [
     { src: '/images/golden-hour.webp', alt: 'Two figures in woven wedding attire, their heads together in the golden evening light.' },
     { src: '/images/together.webp', alt: 'A black-and-white detail of a ringed hand resting on a sleeve.' },
     { src: '/images/celebration.webp', alt: 'Candles and cream flowers along a table beneath the trees.' }
   ],
-  audio: '/audio/first-of-may.mp3', calendar: '/wedding.ics',
+  audio: '/audio/ziphi-nkomo-loop.mp3', calendar: '/wedding.ics',
   nav: [['Home','home'],['Invitation','invitation'],['The Details','details'],['FAQs','faqs']],
   opening: 'The wedding of', calendarAction: 'Add to calendar', detailsTitle: 'Our wedding day',
   letter: {
@@ -80,8 +85,8 @@ export type EditorialPhoto = { src:string, alt:string, caption?:string }
 export const editorial = {
   storyTitle: 'Our story',
   stories: [
-    { photo:wedding.photos[1], title:'The people who shaped us', text:'When we think about this day, we think of the people who raised us, the friends we grew up with, and those who became family along the way.' },
-    { photo:wedding.photos[2], title:'Together in May', text:'Our Venda and Ndebele families will gather in Tweefontein K. What we look forward to most is looking up and seeing you there.' }
+    { photo:{...wedding.photos[1],caption:'With love to the people who raised us, and the friends who became family.'}, title:'The people who shaped us', text:'When we think about this day, we think of the people who raised us, the friends we grew up with, and those who became family along the way.' },
+    { photo:{...wedding.photos[2],caption:'What we look forward to most is looking up and seeing you there.'}, title:'Together in May', text:'Our Venda and Ndebele families will gather in Tweefontein K. What we look forward to most is looking up and seeing you there.' }
   ],
   heritageTitle: ['Two cultures.', 'Two families.', 'One future.'],
   heritageText: 'Rooted in the traditions that shaped us, united by the love we share, and surrounded by the people who mean the most to us.',
@@ -98,5 +103,7 @@ const smallerPhotos:Record<string,string> = {
   '/images/celebration.webp':'/images/celebration-840.webp'
 }
 export function photoSources(src:string) {
+  const portrait=wedding.portraits.find(photo=>photo.src===src)
+  if (portrait) return src.replace('.webp','-840.webp')+' 840w, '+src+' '+portrait.width+'w'
   return smallerPhotos[src] ? smallerPhotos[src]+' 840w, '+src+' 1672w' : undefined
 }

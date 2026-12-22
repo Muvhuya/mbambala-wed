@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { wedding as w, labels as l, photoSources } from '@/lib/content'
 import { CalendarLink, Icon, Monogram, Ornament } from './Marks'
 
+const portraits = w.portraits
+
 export default function Cover() {
   const [slide, setSlide] = useState(0)
   const [visible, setVisible] = useState(0)
@@ -15,7 +17,7 @@ export default function Cover() {
   const touch = useRef<[number,number] | null>(null)
   useEffect(() => { if (open) document.querySelector<HTMLAnchorElement>('#main-navigation a')?.focus() }, [open])
   useEffect(() => { if (audio.current) setPlaying(!audio.current.paused) }, [])
-  const navigate = (by:number) => setSlide(i => (i + by + w.photos.length) % w.photos.length)
+  const navigate = (by:number) => setSlide(i => (i + by + portraits.length) % portraits.length)
   useEffect(() => { if (loaded.includes(slide)) setVisible(slide) }, [slide, loaded])
   async function music() {
     if (!audio.current) return
@@ -33,8 +35,8 @@ export default function Cover() {
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)*1.5) navigate(dx < 0 ? 1 : -1)
       touch.current = null
     }}>
-    <div className="cover-photos">{w.photos.map((p,i) => (loaded.includes(i) || i === slide) &&
-      <img key={p.src} src={p.src} srcSet={photoSources(p.src)} sizes="(max-width:700px) 120svh, 100vw" alt={p.alt} aria-hidden={visible !== i} fetchPriority={i === 0 ? 'high' : 'auto'}
+    <div className="cover-photos">{portraits.map((p,i) => (loaded.includes(i) || i === slide) &&
+      <img data-portrait={i+1} key={p.src} src={p.src} srcSet={photoSources(p.src)} sizes={i===0?'(max-width:700px) 100svh, 100vw':'(max-width:700px) 100vw, (orientation:portrait) 100vw, 66vw'} alt={p.alt} aria-hidden={visible !== i} fetchPriority={i === 0 ? 'high' : 'auto'}
         className={visible === i ? 'show' : ''} onLoad={() => setLoaded(prev => prev.includes(i) ? prev : [...prev,i])}/>)}</div>
     <div className="cover-shade" aria-hidden="true"/>
     <header className="topbar" onKeyDown={e => { if (e.key === 'Escape' && open) { setOpen(false); toggle.current?.focus() } }}
@@ -57,7 +59,7 @@ export default function Cover() {
         <audio id="wedding-music" preload="none" loop ref={audio} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setSoundError(l.musicFailed) }}><source src={w.audio} type="audio/mpeg"/></audio>
         <span role="status" className="sound-error">{soundError}</span></div>
       <a className="scroll-cue" href="#invitation" aria-label={l.scrollTo}><span>{l.scroll}</span><Icon name="down"/></a>
-      <div className="slides"><span className="slide-count" aria-live="polite" aria-atomic="true"><span className="sr">{l.photo} </span>{String(visible+1).padStart(2,'0')}<b/><span className="sr">{l.of} </span>{String(w.photos.length).padStart(2,'0')}</span>
+      <div className="slides"><span className="slide-count" aria-live="polite" aria-atomic="true"><span className="sr">{l.photo} </span>{String(visible+1).padStart(2,'0')}<b/><span className="sr">{l.of} </span>{String(portraits.length).padStart(2,'0')}</span>
         <button className="round" aria-label={l.previous} onClick={() => navigate(-1)}><Icon name="left"/></button>
         <button className="round" aria-label={l.next} onClick={() => navigate(1)}><Icon name="right"/></button></div>
     </div>

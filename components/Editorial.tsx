@@ -1,3 +1,4 @@
+import { StoryPhotograph } from './StoryPhotograph'
 import { EnvelopeModel } from './EnvelopeModel'
 import { editorial as e, wedding as w, photoSources, type EditorialPhoto } from '@/lib/content'
 import { Monogram, Ornament, PinLink } from './Marks'
@@ -8,7 +9,7 @@ export function Story() {
   return <section className="story" id="story"><div className="story-inner">
     <div className="story-heading"><h2>{e.storyTitle}</h2><span aria-hidden="true"/><Ornament/></div>
     <div className="story-spreads">{e.stories.map(({photo,title,text})=><article className="story-spread" key={title}>
-      <div className="story-frame"><img loading="lazy" decoding="async" src={photo.src} srcSet={photoSources(photo.src)} sizes="(max-width: 700px) 90vw, 48vw" alt={photo.alt}/></div>
+      <StoryPhotograph photo={photo} title={title}/>
       <div className="story-copy"><h3>{title}</h3><p>{text}</p></div></article>)}</div>
   </div></section>
 }
