@@ -1,6 +1,5 @@
 import { wedding as w, labels as l, photoSources } from '@/lib/content'
 import { Story, Heritage, OptionalPhotography, Envelope, Closing } from '@/components/Editorial'
-import { PaperAudio, PaperSoundControl } from '@/components/PaperAudio'
 import { Prelude } from '@/components/Threadwork'
 import Countdown from '@/components/Countdown'
 import Motion from '@/components/Motion'
@@ -9,14 +8,13 @@ import RSVP from '@/components/RSVP'
 import { CalendarLink, Icon, Monogram, Ornament, PinLink } from '@/components/Marks'
 
 export default function Home() {
-  return <><a className="skip" href="#invitation">{l.skip}</a><Prelude/><PaperAudio/><main><Cover/><div className="weave" aria-hidden="true"/>
+  return <><a className="skip" href="#invitation">{l.skip}</a><Prelude/><main><Cover/><div className="weave" aria-hidden="true"/>
     <section className="letter" id="invitation">
       <div className="curtains" aria-hidden="true"><b/><b/></div>
       <div className="letter-mark" aria-hidden="true"><Ornament/><span className="diamond"/><Ornament/></div>
       <h2>{w.letter.title}</h2>
       <div className="letter-text">{w.letter.paragraphs.map(p => <p key={p}>{p}</p>)}</div>
       <p className="signature"><span>{w.letter.closing}</span><i>{w.couple}</i></p>
-      <PaperSoundControl/>
     </section>
     <Story/><Heritage/>
     <section id="details" className="details"><div className="detail-photo"><img loading="lazy" src={w.photos[1].src} srcSet={photoSources(w.photos[1].src)} sizes="(max-width:700px) 100vw, 50vw" alt={w.photos[1].alt}/></div>

@@ -34,9 +34,7 @@ export function mountMotion() {
     }})
     gsap.from('.signature i',{clipPath:'inset(0 100% 0 0)',duration:1.15,ease:'power2.inOut',scrollTrigger:enter('.signature')})
     for (const spread of document.querySelectorAll('.story-spread')) {
-      const frame=spread.querySelector('.story-frame')
-      gsap.from(frame,{clipPath:'inset(9% 6% 9% 6%)',ease:'power2.inOut',scrollTrigger:scrub(spread,'top 97%','top 38%')})
-      gsap.fromTo(spread.querySelector('img'),{scale:1.12,yPercent:-3},{scale:1.05,yPercent:2,ease:'none',scrollTrigger:scrub(spread)})
+      reveal(spread.querySelectorAll('.album-tile'),spread)
       reveal(spread.querySelectorAll('.story-copy > *'),spread.querySelector('.story-copy')!)
     }
     gsap.from('.heritage-ground',{scaleY:.08,ease:'power2.inOut',scrollTrigger:scrub('.heritage','top bottom','top 35%')})

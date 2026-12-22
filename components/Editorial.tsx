@@ -1,6 +1,6 @@
-import { StoryPhotograph } from './StoryPhotograph'
+import { StoryAlbum } from './StoryAlbum'
 import { EnvelopeModel } from './EnvelopeModel'
-import { editorial as e, wedding as w, photoSources, type EditorialPhoto } from '@/lib/content'
+import { editorial as e, wedding as w, type EditorialPhoto } from '@/lib/content'
 import { Monogram, Ornament, PinLink } from './Marks'
 import { Threadwork } from './Threadwork'
 
@@ -8,9 +8,7 @@ export function Story() {
   if (!e.stories.length) return null
   return <section className="story" id="story"><div className="story-inner">
     <div className="story-heading"><h2>{e.storyTitle}</h2><span aria-hidden="true"/><Ornament/></div>
-    <div className="story-spreads">{e.stories.map(({photo,title,text})=><article className="story-spread" key={title}>
-      <StoryPhotograph photo={photo} title={title}/>
-      <div className="story-copy"><h3>{title}</h3><p>{text}</p></div></article>)}</div>
+    <StoryAlbum/>
   </div></section>
 }
 export function Heritage() {
@@ -37,7 +35,7 @@ export function Envelope() {
   </div>
 }
 export function Closing() {
-  return <section className="closing"><img className="closing-photo" src={w.photos[0].src} srcSet={photoSources(w.photos[0].src)} sizes="(max-width:700px) 120svh, 100vw" alt="" loading="lazy"/>
+  return <section className="closing"><img className="closing-photo" src={e.getaway.src} srcSet={e.getaway.srcSet} sizes="100vw" alt={e.getaway.alt} loading="lazy"/>
     <div className="closing-copy"><Ornament/><h2>{e.closing}</h2><p>{w.letter.closing}<i>{w.couple}</i></p><Monogram/></div>
     <div className="weave" aria-hidden="true"/></section>
 }

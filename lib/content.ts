@@ -85,8 +85,16 @@ export type EditorialPhoto = { src:string, alt:string, caption?:string }
 export const editorial = {
   storyTitle: 'Our story',
   stories: [
-    { photo:{...wedding.photos[1],caption:'With love to the people who raised us, and the friends who became family.'}, title:'The people who shaped us', text:'When we think about this day, we think of the people who raised us, the friends we grew up with, and those who became family along the way.' },
-    { photo:{...wedding.photos[2],caption:'What we look forward to most is looking up and seeing you there.'}, title:'Together in May', text:'Our Venda and Ndebele families will gather in Tweefontein K. What we look forward to most is looking up and seeing you there.' }
+    { photos:[
+      {...wedding.portraits[2],caption:'Even in a room full of people, my eyes find yours.'},
+      {...wedding.photos[1],caption:'With love to the people who raised us, and the friends who became family.'},
+      {...wedding.photos[0],caption:'Two families gave us roots. Together we grow.'}
+    ], title:'The people who shaped us', text:'When we think about this day, we think of the people who raised us, the friends we grew up with, and those who became family along the way.' },
+    { photos:[
+      {...wedding.portraits[1],caption:'Our favourite headline. We’re getting married!'},
+      {...wedding.photos[2],caption:'What we look forward to most is looking up and seeing you there.'},
+      {...wedding.portraits[0],caption:'Wherever we’re going, I want the seat beside you.'}
+    ], title:'Together in May', text:'Our Venda and Ndebele families will gather in Tweefontein K. What we look forward to most is looking up and seeing you there.' }
   ],
   heritageTitle: ['Two cultures.', 'Two families.', 'One future.'],
   heritageText: 'Rooted in the traditions that shaped us, united by the love we share, and surrounded by the people who mean the most to us.',
@@ -94,7 +102,12 @@ export const editorial = {
   venuePhoto: null as EditorialPhoto | null,
   countdownTitle: 'Until we gather',
   celebration: 'The day we’ve been waiting for is here. Thank you for celebrating with us.',
-  closing: 'We look forward to celebrating with you.'
+  closing: 'We look forward to celebrating with you.',
+  getaway: {
+    src: '/images/getaway.webp',
+    srcSet: '/images/getaway-840.webp 840w, /images/getaway.webp 1365w',
+    alt: 'Lungile and Muvhuya flashing peace signs from their cream vintage getaway car.'
+  }
 }
 
 const smallerPhotos:Record<string,string> = {
