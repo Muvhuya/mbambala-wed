@@ -100,12 +100,12 @@ export const editorial = {
   stories: [
     { photos:[
       {...wedding.portraits[2],caption:'Even in a room full of people, my eyes find yours.'},
-      {...wedding.photos[1],caption:'With love to the people who raised us, and the friends who became family.'},
-      {...wedding.photos[0],caption:'Two families gave us roots. Together we grow.'}
+      {src:'/images/our-story/bucket-hats.webp',alt:'Muvhuya and Lungile in matching bucket hats taking a selfie together.',caption:'With love to the people who raised us, and the friends who became family.'},
+      {src:'/images/our-story/traditional-attire.webp',alt:'Lungile smiling and leaning towards Muvhuya as they pose outdoors in traditional attire.',caption:'Two families gave us roots. Together we grow.'}
     ], title:'The people who shaped us', text:'When we think about this day, we think of the people who raised us, the friends we grew up with, and those who became family along the way.' },
     { photos:[
       {...wedding.portraits[1],caption:'Our favourite headline. We’re getting married!'},
-      {...wedding.photos[2],caption:'What we look forward to most is looking up and seeing you there.'},
+      {src:'/images/our-story/beadwork.webp',alt:'Lungile in colourful beadwork and a white shawl beside Muvhuya in a dark suit.',caption:'What we look forward to most is looking up and seeing you there.'},
       {...wedding.portraits[0],caption:'Wherever we’re going, I want the seat beside you.'}
     ], title:'Together in May', text:'Our Venda and Ndebele families will gather in Tweefontein K. What we look forward to most is looking up and seeing you there.' }
   ],
@@ -124,11 +124,14 @@ export const editorial = {
 }
 
 const smallerPhotos:Record<string,string> = {
+  '/images/our-story/traditional-attire.webp':'/images/our-story/traditional-attire-840.webp',
+  '/images/our-story/bucket-hats.webp':'/images/our-story/bucket-hats-840.webp',
   '/images/golden-hour.webp':'/images/golden-hour-840.webp',
   '/images/together.webp':'/images/together-840.webp',
   '/images/celebration.webp':'/images/celebration-840.webp'
 }
 export function photoSources(src:string) {
+  if (src==='/images/our-story/beadwork.webp') return '/images/our-story/beadwork-840.webp 840w, '+src+' 1442w'
   const portrait=wedding.portraits.find(photo=>photo.src===src)
   if (portrait) return src.replace('.webp','-840.webp')+' 840w, '+src+' '+portrait.width+'w'
   return smallerPhotos[src] ? smallerPhotos[src]+' 840w, '+src+' 1672w' : undefined
