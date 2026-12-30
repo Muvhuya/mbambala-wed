@@ -30,7 +30,7 @@ export const wedding = {
     { src: '/images/celebration.webp', alt: 'Candles and cream flowers along a table beneath the trees.' }
   ],
   audio: '/audio/ziphi-nkomo-loop.mp3', calendar: '/wedding.ics',
-  nav: [['Home','home'],['Invitation','invitation'],['The Details','details'],['FAQs','faqs']],
+  nav: [['Home','home'],['Invitation','invitation'],['The Details','details'],['Where to stay','stay'],['FAQs','faqs']],
   opening: 'The wedding of', detailsTitle: 'Our wedding day',
   letter: {
     title: 'Dear family & friends,',
@@ -39,6 +39,19 @@ export const wedding = {
       'On the first Saturday in May, our Venda and Ndebele families will come together in Tweefontein K. We would love you to be there as we get married, to sing with us, dance with us and welcome one another as family.'
     ],
     closing: 'With love,'
+  },
+  stay: {
+    heading: 'Where to stay',
+    intro: 'Travelling to join us? Here’s where to look for a room near ' + town + '.',
+    links: [
+      {title:'Kgarebana Boutique Guesthouse', detail:'Kiosk Road, Tweefontein K · View rooms on LekkeSlaap', href:'https://www.lekkeslaap.co.za/accommodation/kgarebana-boutique-guesthouse/rooms'},
+      {title:'Explore more places to stay', detail:'Find accommodation on Google Maps', href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Accommodation near '+town+', Mpumalanga, '+country)}
+    ],
+    illustration: '/images/bushveld-1120.webp',
+    sources: '/images/bushveld-640.webp 640w, /images/bushveld-1120.webp 1120w',
+    turn: 'Turn for travel tips', back: 'See the postcard',
+    note: 'Before booking, check the drive from your accommodation to the wedding. If you’re arriving that morning, ask your host about early check-in.',
+    arrival: 'Guest arrival at '
   },
   guide: { title: 'Guest guide', registryLabel: 'Gift registry', intro: 'For any other questions, give us a call.',
     entries: [

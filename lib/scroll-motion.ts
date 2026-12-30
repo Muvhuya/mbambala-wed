@@ -40,9 +40,15 @@ export function mountMotion() {
       reveal(spread.querySelectorAll('.album-tile'),spread)
       reveal(spread.querySelectorAll('.story-copy > *'),spread.querySelector('.story-copy')!)
     }
-    gsap.from('.heritage-ground',{scaleY:.08,ease:'power2.inOut',scrollTrigger:scrub('.heritage','top bottom','top 35%')})
-    gsap.from('.heritage .threadwork path',{strokeDasharray:1,strokeDashoffset:1,ease:'none',scrollTrigger:scrub('.heritage','top 94%','center 40%')})
-    reveal('.heritage-copy > *','.heritage-copy')
+    const unfold=scrub('.heritage-panel','top bottom','top 15%')
+    gsap.from('.heritage-arch',{scaleX:.88,ease:'sine.out',scrollTrigger:unfold})
+    gsap.from('.heritage-photo img',{scale:1.08,ease:'none',scrollTrigger:scrub('.heritage')})
+    gsap.from('.heritage-ground',{scaleY:.08,ease:'power2.inOut',scrollTrigger:scrub('.heritage-panel','top bottom','top 35%')})
+    // Each path has length 1, so rounding the offset would skip the drawing animation.
+    gsap.fromTo('.heritage .threadwork path',
+      {strokeDasharray:1,strokeDashoffset:1},
+      {strokeDashoffset:0,autoRound:false,ease:'none',scrollTrigger:scrub('.heritage-panel','top 94%','center 52%')})
+    reveal('.heritage h2 span, .heritage-ornament, .heritage-copy p','.heritage-copy')
     gsap.fromTo('.detail-panel',{backgroundColor:'#fff8ea'},{backgroundColor:'#580e23',ease:'none',scrollTrigger:scrub('.details','top bottom','top 72%')})
     for (const row of document.querySelectorAll('.detail-inner dl > div')) {
       reveal(row,row)
@@ -52,6 +58,8 @@ export function mountMotion() {
         gsap.fromTo(shape,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,duration:.95,ease:'power2.inOut',scrollTrigger:enter(row)})
       }
     }
+    reveal('.stay-copy > *','.stay-copy')
+    gsap.from('.postcard',{y:28,rotation:5,ease:'power2.out',scrollTrigger:scrub('.postcard','top bottom','center 55%')})
     const track=document.querySelector<HTMLElement>('.attire-track')
     if (desktop && track && track.scrollWidth>track.clientWidth) {
       const distance=()=>track.scrollWidth-track.clientWidth

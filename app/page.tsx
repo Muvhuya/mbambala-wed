@@ -1,6 +1,7 @@
-import { wedding as w, labels as l, photoSources } from '@/lib/content'
+import { wedding as w, labels as l } from '@/lib/content'
 import { Story, Heritage, OptionalPhotography, Envelope, Closing } from '@/components/Editorial'
 import { Prelude } from '@/components/Threadwork'
+import Stay from '@/components/Stay'
 import Countdown from '@/components/Countdown'
 import Motion from '@/components/Motion'
 import Cover from '@/components/Cover'
@@ -17,7 +18,9 @@ export default function Home() {
       <p className="signature"><span>{w.letter.closing}</span><i>{w.couple}</i></p>
     </section>
     <Story/><Heritage/>
-    <section id="details" className="details"><div className="detail-photo"><img loading="lazy" src={w.photos[1].src} srcSet={photoSources(w.photos[1].src)} sizes="(max-width:700px) 100vw, 50vw" alt={w.photos[1].alt}/></div>
+    <section id="details" className="details"><div className="detail-photo"><img loading="lazy" decoding="async" width="1024" height="1536"
+      src="/images/wedding-day.webp" srcSet="/images/wedding-day-640.webp 640w, /images/wedding-day.webp 1024w"
+      sizes="(max-width:700px) 100vw, 50vw" alt="Lungile resting her head on Muvhuya’s shoulder beneath a sunlit tree."/></div>
       <div className="detail-panel"><div className="detail-inner"><Ornament/><h2>{w.detailsTitle}</h2>
         <dl>{([
           ['calendar',l.date,w.fullDate],['clock',l.arrival,w.time + ' · ' + l.timeZone],
@@ -26,7 +29,7 @@ export default function Home() {
           {icon === 'pin' && <div className="pin-options"><PinLink/><a href={w.tel}>{w.phoneDisplay}</a></div>}</div></div>)}</dl>
       </div></div>
     </section>
-    <OptionalPhotography/><Countdown/>
+    <OptionalPhotography/><Stay/><Countdown/>
     <section id="faqs" className="guide"><div className="guide-intro"><Ornament/><h2>{w.guide.title}</h2><p>{w.guide.intro}</p>
       <a className="call" href={w.tel}><Icon name="phone"/>{w.phoneDisplay}</a>
       {w.registryURL && <div><a className="call" href={w.registryURL}>{w.guide.registryLabel} <span aria-hidden="true">↗</span></a></div>}</div>

@@ -12,10 +12,23 @@ export function Story() {
   </div></section>
 }
 export function Heritage() {
-  return <section className="heritage" id="heritage"><div className="heritage-ground"/><Threadwork className="upper-threads"/>
-    <div className="heritage-copy"><div className="heritage-ornament"><Ornament/><span className="diamond"/><Ornament/></div>
-      <h2>{e.heritageTitle.map(line=><span key={line}>{line} </span>)}</h2><p>{e.heritageText}</p></div>
-    <Threadwork className="lower-threads"/></section>
+  return <section className="heritage" id="heritage">
+    <div className="heritage-photo">
+      <img src="/images/heritage/textiles.webp" srcSet="/images/heritage/textiles-840.webp 840w, /images/heritage/textiles.webp 1672w"
+        sizes="100vw" width="1672" height="941" loading="lazy" decoding="async"
+        alt="Vivid geometric cloth alongside burgundy fabric edged with striped trim and rows of cream and red beads."/>
+    </div>
+    <div className="heritage-panel">
+      <div className="heritage-arch"><div className="heritage-ground"/></div>
+      <Threadwork className="upper-threads"/>
+      <div className="heritage-copy">
+        <h2>{e.heritageTitle.map(line=><span key={line}>{line} </span>)}</h2>
+        <div className="heritage-ornament"><Ornament/><span className="diamond"/><Ornament/></div>
+        <p>{e.heritageText}</p>
+      </div>
+      <Threadwork className="lower-threads"/>
+    </div>
+  </section>
 }
 export function OptionalPhotography({attirePhotos=e.attirePhotos,venuePhoto=e.venuePhoto}:{
   attirePhotos?:EditorialPhoto[], venuePhoto?:EditorialPhoto|null
